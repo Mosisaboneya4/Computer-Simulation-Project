@@ -1,0 +1,7 @@
+knee_status=ESTIMATED_FROM_FULL_RUN
+knee_trucks_gap0=not_established
+knee_trucks_gap1.9=16
+method=smallest fleet whose mean service is within 2% of the best observed mean
+design=core
+main_replications_per_scenario=30; check_replications=10
+run_weeks=5; warmup_weeks=1; measured_weeks=4

@@ -1,0 +1,71 @@
+# Scenario catalogue for the Phase 7 experiments.
+# Documentation only (not read by the model); the authoritative design lives in
+# scripts/run_phase7_experiments.py. The submitted core design is 21 scenarios
+# x 30 replications at gap 1.9. Items marked "extended" are only run with
+# `python scripts/run_phase7_experiments.py --full --extended`.
+run:
+  weeks: 5
+  warmup_weeks: 1
+  measured_weeks: 4
+  replications: 30
+  gaps_min_per_move_core: [1.9]
+  gaps_min_per_move_extended: [0.0, 1.9]
+
+baseline:
+  berths: 3
+  quay_cranes: 5
+  max_qcs_per_ship: 3
+  trucks: 25
+  yard_pools: {import: 6, export: 2, other: 8}
+  truck_dispatch: discharge_priority
+  qc_assignment: dynamic
+  load_dispatch: push
+
+core_scenarios:
+  S1_baseline:
+    purpose: Reference configuration.
+  S2_trucks:
+    purpose: Truck-fleet sweep.
+    trucks: [4, 8, 12, 16, 20, 25, 30, 40]
+  S3_qc_assignment:
+    purpose: Crane assignment - dynamic pooled vs dedicated pair per ship.
+    variants: [reserve_at_berth]
+  S4_speed:
+    purpose: Truck speed +30 % at 25 trucks.
+    speed_multipliers: [1.30]
+  S5_dispatch:
+    purpose: Integrated tandem handshake (pull) vs independent FIFO dispatch.
+    variants: [integrated_pull, independent_fifo]
+  S6_truck_crane_grid:
+    purpose: Sparse response-surface design for the joint truck/crane decision.
+    points: [{trucks: 20, qcs: 6}, {trucks: 30, qcs: 4}]
+    qc_counts: [3, 7]
+  sensitivity:
+    max_qcs_per_ship: [2]
+    peak_arrivals: [erlang3_scale_0.7]
+  S7_peak_stress:
+    purpose: Peak-arrival test of the speed and dispatch claims.
+    variants: [peak_baseline, peak_speed_1.30, peak_pull]
+
+extended_additions:
+  S2_trucks:
+    trucks: [4, 8, 12, 16, 20, 22, 24, 25, 30, 40]
+  S4_speed:
+    speed_multipliers: [1.10, 1.20, 1.30]
+  S6_truck_crane_grid:
+    trucks: [20, 25, 30]
+    qcs: [3, 4, 5, 6, 7]
+  sensitivity:
+    max_qcs_per_ship: [2, 3, 4]
+    distance_multiplier: [1.0, 2.0]
+    arrivals: [erlang3, exponential]
+  robustness:
+    gap_0_replications: 10
+    peak_fifo: true
+
+constraints:
+  service_sla_min: 1040.7          # 1.10 x observed 946.08
+  throughput_sla_teu_week: 8577.9  # 0.90 x observed 9531
+  truck_cost_ratio: 1.0            # normalised units
+  qc_cost_ratio: 3.0
+  yc_cost_ratio: 1.5
