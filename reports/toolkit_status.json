@@ -1,0 +1,15 @@
+{
+  "group6_available": false,
+  "group6_version": "not-installed",
+  "temporary_fallback": true,
+  "backend": "TEMPORARY local fallback (Group 6 toolkit not installed)",
+  "interface": [
+    "fit_continuous",
+    "mean_ci",
+    "paired_t_test",
+    "batch_means_ci",
+    "welch_warmup",
+    "replication_count",
+    "anderson_darling_statistic"
+  ]
+}

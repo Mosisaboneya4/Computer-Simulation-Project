@@ -1,0 +1,28 @@
+digraph TandemBlocking {
+  rankdir=LR;
+  labelloc="t";
+  label="Tandem Line with Blocking (Alexandria main case)\nImport: Ship -> QC -> Truck -> Yard(pool). Export: Yard(pool) -> Truck -> QC -> Ship";
+  fontsize=16;
+  node [shape=record, style="filled", fillcolor="#f7f7f7", fontname="Arial"];
+
+  Ship [label="{Ship / Berth|{3 berths FCFS|5 pooled QCs|max 3 QCs/ship (param)}}", fillcolor="#e8f2ff"];
+  QC [label="{Quay Crane (QC)|service: container move\nhandling + move time\n(calibrated to 24-32 moves/h)|BLOCKED if no truck}", fillcolor="#fff3cd"];
+  TruckQ [label="{Truck transfer buffer|capacity = available trucks at quay\n(no-truck => QC blocking)}", fillcolor="#ffe8e8"];
+  Truck [label="{Truck travel|25 tractors pooled (baseline)\ntravel = distance/speed + fixed handling\n300/400 m/min borrowed Taranto\nonly travel scales in S4}", fillcolor="#e8ffe8"];
+  YardQ [label="{Yard arrival queue|per pool (finite servers)\ntruck waits if YC busy}", fillcolor="#ffe8e8"];
+  Yard [label="{Yard handling pools (PUB-PARAM abstraction)|Import: 6 RTG\nExport: 2 RTG\nOther: top-lift/side spreaders|YC starved if no truck/job}", fillcolor="#f0e8ff"];
+
+  Ship -> QC [label="discharge container job"];
+  QC -> TruckQ [label="needs truck"];
+  TruckQ -> Truck [label="truck assigned"];
+  Truck -> YardQ [label="arrive yard pool"];
+  YardQ -> Yard [label="YC free"];
+  Yard -> Truck [label="export retrieve / truck release", style=dashed];
+  Truck -> QC [label="load container", style=dashed];
+  QC -> Ship [label="loaded on ship", style=dashed];
+
+  QC -> QC [label="BLOCKED\n(no truck)", color=red, fontcolor=red];
+  Yard -> Yard [label="STARVED\n(no truck/job)", color=darkorange, fontcolor=darkorange];
+  TruckQ -> TruckQ [label="TRUCK WAITS\n(QC busy)", color=red, fontcolor=red];
+  YardQ -> YardQ [label="TRUCK WAITS\n(YC busy)", color=red, fontcolor=red];
+}

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Local editor / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+# Copyrighted source PDFs: kept locally for verification, not redistributed
+data/raw/*.pdf
+
+# Large transient experiment checkpoints (regenerate with run_all.py --resume)
+# Keep the canonical per-replication CSV; it is part of the submitted evidence.
+*.tmp
+*.bak

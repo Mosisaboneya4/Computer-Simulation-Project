@@ -1,0 +1,50 @@
+digraph EventGraph {
+  rankdir=LR;
+  labelloc="t";
+  label="Container Terminal Event Graph (tandem line with blocking)\nEvents = nodes; edges = scheduling/trigger (condition in brackets)";
+  fontsize=16;
+  node [shape=box, style="rounded,filled", fillcolor="#f7f7f7", fontname="Arial"];
+
+  ShipArrival [label="ShipArrival\n(arrival/replay)"];
+  TryBerth [label="TryBerth\n[berth & QC available]"];
+  BerthStart [label="BerthStart\n(assign berth+QCs,\ncreate jobs)"];
+  QCStart [label="QCStartMove\n[QC idle, job ready,\ntransfer point free]"];
+  QCFinish [label="QCFinishMove\n[after QC cycle]"];
+  QCBlocked [label="QCBlockedNoTruck\n[no truck available]", fillcolor="#ffe8e8"];
+  TruckAssigned [label="TruckAssigned\n(dispatch: pooled FCFS\nor S5 integrated)"];
+  TruckArriveQuay [label="TruckArriveQuay\n[after travel+handling]"];
+  TruckDepartQuay [label="TruckDepartQuay\n[after transfer]"];
+  TruckArriveYard [label="TruckArriveYard(pool)\n[after travel+handling]"];
+  YCStart [label="YCStartMove(pool)\n[YC free, job ready]"];
+  YCFinish [label="YCFinishMove(pool)\n[after YC cycle]"];
+  TruckWaitYard [label="TruckWaitYard\n[YC busy]", fillcolor="#ffe8e8"];
+  TruckDepartYard [label="TruckDepartYard\n[after transfer]"];
+  JobComplete [label="JobComplete\n(update ship counters)"];
+  ShipDepart [label="ShipDepart\n[all jobs done]"];
+
+  ShipArrival -> ShipArrival [label="next arrival\n(stochastic mode)", style=dashed];
+  ShipArrival -> TryBerth [label="enqueue ship"];
+  TryBerth -> BerthStart [label="allocate"];
+  BerthStart -> QCStart [label="initial jobs"];
+  QCStart -> QCFinish [label="QC cycle time"];
+  QCFinish -> TruckDepartQuay [label="truck available"];
+  QCFinish -> QCBlocked [label="no truck"];
+  QCBlocked -> TruckDepartQuay [label="truck arrives\n(unblock QC)"];
+  TruckAssigned -> TruckArriveQuay [label="to quay"];
+  TruckAssigned -> TruckArriveYard [label="to yard"];
+  TruckArriveQuay -> QCStart [label="export/load ready"];
+  TruckDepartQuay -> TruckArriveYard [label="distance/speed\n+ handling"];
+  TruckArriveYard -> YCStart [label="YC free"];
+  TruckArriveYard -> TruckWaitYard [label="YC busy"];
+  TruckWaitYard -> YCStart [label="YC becomes free"];
+  YCStart -> YCFinish [label="YC cycle time"];
+  YCFinish -> TruckDepartYard [label="export/retrieve"];
+  YCFinish -> JobComplete [label="import stacked"];
+  YCFinish -> YCStart [label="next queued job", style=dashed];
+  TruckDepartYard -> TruckArriveQuay [label="distance/speed\n+ handling"];
+  TruckDepartYard -> TruckAssigned [label="idle/redispatch", style=dashed];
+  QCFinish -> JobComplete [label="load/discharge counted"];
+  JobComplete -> ShipDepart [label="ship complete"];
+  JobComplete -> QCStart [label="more jobs", style=dashed];
+  ShipDepart -> TryBerth [label="release berth+QCs"];
+}

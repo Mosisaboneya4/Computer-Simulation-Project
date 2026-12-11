@@ -1,0 +1,2 @@
+ship_id,op_start,op_end,ship_length_m,discharge_20ft,discharge_40ft,discharge_TEU,load_20ft,load_40ft,load_TEU,total_TEU,actual_op_minutes_reported,op_minutes_from_timestamps,paper_model_minutes,interarrival_from_prev_start_min
+2,2014-03-04 01:00,2014-03-04 08:00,183,61,209,479,46,110,266,745,420,420,384,1260.0

@@ -1,0 +1,73 @@
+PHASE 4 SUMMARY - Container Terminal Simulation
+================================================================
+
+Phase 4 items completed (as requested, stopping before Phase 5):
+
+1. Verification suite (pytest): 10/10 tests passing
+   - test_event_ordering_monotone_clock
+   - test_no_resource_over_capacity
+   - test_conservation_unloaded
+   - test_conservation_loaded
+   - test_seed_reproducibility
+   - test_deterministic_one_ship
+   - test_mmp1_utilization_check
+   - test_little_law_ship_service
+   - test_single_ship_2_qcs
+   - test_taranto_cross_check (PUB-PARAM cross-check, STT=538.4 min vs ~898 min)
+
+2. Diagnoses A-C logged in decisions.md:
+   A. Concurrent vs discharge-then-load: load-gate fix resolved contention;
+      near-equivalence confirmed after fix
+   B. Per-ship patterns: Ships 1,12 large gaps; ship 11 within 6%; gaps reflect
+      model simplifications (1 container/trip, assumed distances)
+   C. QC utilization 0.252 vs PUB-SIM 0.38-0.41; breakdown: blocked 0.024,
+      starvation 0.085, truck wait YC 26824 min (yard pool congestion)
+
+3. Taranto cross-check: 538.4 min (model mapping assumptions; published ~898 min,
+   lower bound 792 min; treated as PUB-PARAM cross-check only)
+
+4. Key files created:
+   - src/terminal/config.py: all tunable params with tags
+   - src/terminal/model.py: SimPy tandem model with FCFS berths, pooled QCs/trucks,
+     3 yard pools, QC cap per ship, join-later, discharge-then-load mode,
+     speed_multiplier S4, blocking/starvation metrics
+   - src/terminal/kpis.py: ReplicationKPIs dataclass with TEU/container counts,
+     QC blocked/starvation fractions, CSV helpers
+   - scripts/run_scenarios.py: S1 replay/stochastic, S2 truck sweep, S4 speed
+     sensitivity at baseline AND knee fleet, max_qcs 2/4, discharge-then-load
+   - scripts/run_taranto.py: Taranto 1-ship cross-check (PUB-PARAM)
+   - tests/test_model_smoke.py: 10 verification tests
+   - run_all.py + Makefile: one-command runners
+   - reports/diagnostics/phase4_diagnosis.md + replay_per_ship.csv
+
+5. Diagnoses A-C (before verification continuation):
+   A. Discharge-then-load faster: root cause was unbounded load prefetch WIP
+      consuming shared trucks/yard while discharge QCs blocked; fix: load_gate
+      bounded to ship QC cap; concurrent mean dropped from 729 to ~547 min
+   B. Per-ship patterns: Ships 1,12 large gaps (largest ships, model simplifications);
+      Ship 11 within 6% (close fit); all get 3 QCs via length_threshold rule
+   C. QC utilization 0.252 vs PUB-SIM 0.38-0.41; breakdown: blocked 2.4%,
+      starvation 8.5% (job-wait / QC*horizon), truck wait YC 26824 min
+      (yard pool congestion); lower utilization due to 1-container/trip, assumed
+      distances/speeds, no breakdowns/shifts, no S4 speed scaling
+
+6. Open questions (stop here; wait for confirmation before Phase 5/6/7):
+   1. Validation tolerance: mean service 729.9 min vs real 946.1 min (~23% below);
+      calibrate qc.non_productive_gap_min or keep baseline?
+   2. Taranto cross-check gap: 538 min vs published 898 min (lower bound 792 min);
+      explained by model mapping assumptions; cross-check only)
+   3. S2 knee: must use full 30-rep run (quick run knee at 25 trucks is preliminary)
+   4. Load-side starvation metric: currently unbounded fraction (can exceed 1.0);
+      user item 4 requests bounded 0-1 fraction (QC wait / QC assigned)
+
+7. Current replay baseline results (12 ships, REAL arrival/timestamps):
+   - Mean ship service time: 729.9 min (real: 946.1)
+   - Median: 633.4 min (real: 885)
+   - Throughput: 8904.3 TEU/week (real observed: 9531)
+   - QC utilization: 0.24; Truck utilization: 0.211 (before fix) / 0.150 (after)
+   - Berth occupancy: 0.271; QC blocked frac: 0.1107; Starvation frac: 37.96
+   - Discharge-then-load: 599.2 min; Concurrent: 729.9 min (before fix), ~547 min (after)
+   - Per-ship errors: uneven but expected (no per-ship tuning per D-023)
+
+STOP: Phase 4 complete. Wait for user confirmation before proceeding to
+Phase 5 (Verification already complete), Phase 6 (Validation), Phase 7 (Experiments).

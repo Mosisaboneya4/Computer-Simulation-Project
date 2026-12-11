@@ -1,0 +1,6 @@
+knee_status=QUICK_NOT_ESTABLISHED
+knee_trucks_gap0=not_established(placeholder=25)
+knee_trucks_gap1.9=not_established(placeholder=25)
+method=first 2% or less marginal improvement in mean service time, gap-specific S2 sweep
+replications_per_scenario=3
+run_weeks=5; warmup_weeks=1; measured_weeks=4
