@@ -1,0 +1,7 @@
+Taranto Verification (30 seeded replications; cross-check only, not proof)
+STT mean = 873.9 min (14.56 h), 95% CI half-width 1.2 min, min 868.2, max 881.9
+Published: STT about 898 min (10 runs: 891-902); lower bound 792 min
+QC utilization, simulated mean (published Maione Table 10): QC1 0.618 (0.610), QC2 0.618 (0.612), QC3 0.963 (0.992), QC4 0.963 (0.938)
+Setup: QC1/QC2 unload 508 TEU (254 each); QC3/QC4 load 792 TEU (396 each); 5 trailers per QC;
+  2 TEU per cycle and per trailer trip; speeds 300/400 m/min; YC1-YC7 modeled separately; no QC length rule or cap.
+Distance is ASSUMED (500 m one way; not published); yard routing shares are an explicit abstraction.

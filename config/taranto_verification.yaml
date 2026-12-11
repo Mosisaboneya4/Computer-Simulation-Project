@@ -1,0 +1,157 @@
+name: taranto_verification
+berths:
+  count: 1
+  lengths_m:
+  - 500.0
+  allocation: fcfs
+  tag: PUB-PARAM
+qc:
+  count: 4
+  max_per_ship: 4
+  length_threshold_m: 60.0
+  length_cap_enabled: false
+  stochastic_qc_per_ship: false
+  qc_per_ship_probabilities:
+  - 1.0
+  - 0.0
+  - 0.0
+  reserved_per_ship: 2
+  mean_move_min: 4.25
+  move_scatter_min: 0.0
+  allow_join_later: true
+  non_productive_gap_min: 0.0
+  tag: mixed:REAL+ASSUMED+CALIBRATION
+trucks:
+  count: 20
+  payload_containers: 1
+  payload_teu: 2
+  speed_loaded_m_per_min: 300.0
+  speed_empty_m_per_min: 400.0
+  speed_multiplier: 1.0
+  fixed_handling_min_per_end: 0.0
+  distance_quay_import_m: 500.0
+  distance_quay_export_m: 500.0
+  distance_quay_other_m: 500.0
+  tag: mixed:REAL+ASSUMED+BORROWED
+yard:
+  pools:
+    yc1:
+      name: yc1
+      servers: 1
+      tag: PUB-PARAM
+      note: Taranto yard crane YC1
+    yc2:
+      name: yc2
+      servers: 1
+      tag: PUB-PARAM
+      note: Taranto yard crane YC2
+    yc3:
+      name: yc3
+      servers: 1
+      tag: PUB-PARAM
+      note: Taranto yard crane YC3
+    yc4:
+      name: yc4
+      servers: 1
+      tag: PUB-PARAM
+      note: Taranto yard crane YC4
+    yc5:
+      name: yc5
+      servers: 1
+      tag: PUB-PARAM
+      note: Taranto yard crane YC5
+    yc6:
+      name: yc6
+      servers: 1
+      tag: PUB-PARAM
+      note: Taranto yard crane YC6
+    yc7:
+      name: yc7
+      servers: 1
+      tag: PUB-PARAM
+      note: Taranto yard crane YC7
+  import_share: 0.369
+  export_share: 0.188
+  empty_share: 0.279
+  reefer_share: 0.098
+  hazardous_share: 0.067
+  yc_mean_move_min: 3.0
+  tag: PUB-PARAM+ASSUMED
+arrival:
+  mode: replay
+  distribution: erlang
+  erlang_k: 3
+  erlang_scale_min: 282.27
+  exponential_mean_min: 846.8
+  tag: REAL-fit (n=11, low power) / ASSUMED model
+ship_size:
+  teu_min: 105
+  teu_max: 1793
+  teu_distribution: weibull
+  discharge_ratio_values:
+  - 0.719101
+  - 0.642953
+  - 0.746951
+  - 0.311075
+  - 0.453249
+  - 0.670573
+  - 0.531792
+  - 0.697417
+  - 0.851034
+  - 0.847619
+  - 0.429895
+  - 0.733408
+  twenty_share_values:
+  - 0.301527
+  - 0.251174
+  - 0.456471
+  - 0.340541
+  - 0.445813
+  - 0.393305
+  - 0.502165
+  - 0.435787
+  - 0.403084
+  - 0.220339
+  - 0.489739
+  - 0.205205
+  teu_per_container_values:
+  - 1.698473
+  - 1.748826
+  - 1.543529
+  - 1.659459
+  - 1.554187
+  - 1.606695
+  - 1.497835
+  - 1.564214
+  - 1.596916
+  - 1.779661
+  - 1.510261
+  - 1.794795
+  mean_teu_per_container: 1.6222978723404256
+  pct_20ft_containers: 0.37770212765957445
+  tag: REAL-derived (n=12, low power)
+policy:
+  truck_dispatch: discharge_priority
+  qc_assignment: dynamic
+  load_dispatch: push
+  discharge_load_concurrency: true
+  qc_reassign_on_side_complete: true
+  tag: ASSUMED baseline
+cost:
+  truck_cost_per_unit: 1.0
+  crane_cost_per_unit: 3.0
+  yc_cost_per_unit: 1.5
+  ship_wait_penalty_per_hour: 0.0
+  service_sla_min: 1040.7
+  throughput_sla_teu_week: 8577.9
+  normalized: true
+  tag: ASSUMED normalized
+sim:
+  horizon_hours: 24
+  warmup_hours: 0.0
+  replications: 30
+  master_seed: 20261208
+  scenario_name: S1_baseline
+  data_path: data/raw/alexandria_ships_2014.csv
+  output_dir: reports
+  timeline_interval_min: 0.0
