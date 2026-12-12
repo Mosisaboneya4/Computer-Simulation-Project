@@ -253,8 +253,8 @@ def test_little_law_ship_service():
 # ──────────────────────────────────────────────
 
 def test_single_ship_2_qcs():
-    """Single ship (ship 2) with 3 QCs: verify model runs and produces
-    reasonable output with 3 QCs per ship (default)."""
+    """Full replay with 3 QCs per ship: all 12 ships are served (9531 TEU)
+    and ship 2's operation time is in a sensible range."""
     cfg = default_alexandria()
     cfg.arrival.mode = 'replay'
     cfg.qc.max_per_ship = 3
